@@ -1,0 +1,2 @@
+Invoice ID,Date,Customer ID,Product,Quantity,Taxable Value,CGST,SGST,IGST,Item Total,Total GST,Grand Total,Status
+1001,2026-11-26,1,Notebook,2,200.0,18.0,18.0,0.0,236.0,36.0,236.0,CANCELLED
