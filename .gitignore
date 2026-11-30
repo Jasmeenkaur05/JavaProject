@@ -1,0 +1,6 @@
+/bin/
+.metadata/
+.location
+*.lock
+*.log
+.DS_Store
