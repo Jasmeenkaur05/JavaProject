@@ -1,3 +1,4 @@
+
 package gstbilling.model;
 
 import java.time.LocalDate;
@@ -14,7 +15,6 @@ public class Invoice {
     private double grandTotal;
     private String status;
 
-    // Constructor
     public Invoice(int invoiceId, BusinessCustomer customer) {
 
         this.invoiceId = invoiceId;
@@ -29,21 +29,17 @@ public class Invoice {
         this.status = "ACTIVE";
     }
 
-    // Add product to invoice
     public void addItem(InvoiceItem item) {
-
         items.add(item);
         calculateTotal();
     }
 
-    // Calculate invoice total
     public void calculateTotal() {
 
         taxableAmount = 0;
         totalTax = 0;
 
         for (InvoiceItem item : items) {
-
             taxableAmount += item.getTaxableValue();
             totalTax += item.getTaxAmount();
         }
@@ -51,12 +47,10 @@ public class Invoice {
         grandTotal = taxableAmount + totalTax;
     }
 
-    // Cancel invoice
     public void cancelInvoice() {
         status = "CANCELLED";
     }
 
-    // Getters
     public int getInvoiceId() {
         return invoiceId;
     }
@@ -89,7 +83,10 @@ public class Invoice {
         return status;
     }
 
-    // Display invoice
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     @Override
     public String toString() {
 
@@ -105,4 +102,3 @@ public class Invoice {
                 + "\n================================";
     }
 }
-

@@ -1,3 +1,4 @@
+
 package gstbilling.dao;
 
 import java.sql.Connection;
@@ -17,12 +18,20 @@ public class InvoiceDAO {
                 + "taxable_amount, total_tax, grand_total, status) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection con = DBConnection.getConnection();
+        Connection con = DBConnection.getConnection();
+
+        if (con == null) {
+            System.out.println("Database connection unavailable!");
+            return false;
+        }
+
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, invoice.getInvoiceId());
             ps.setInt(2, invoice.getCustomer().getCustomerId());
-            ps.setDate(3, java.sql.Date.valueOf(invoice.getInvoiceDate()));
+            ps.setDate(3, java.sql.Date.valueOf(
+                    invoice.getInvoiceDate()));
             ps.setDouble(4, invoice.getTaxableAmount());
             ps.setDouble(5, invoice.getTotalTax());
             ps.setDouble(6, invoice.getGrandTotal());
@@ -30,12 +39,16 @@ public class InvoiceDAO {
 
             int rows = ps.executeUpdate();
 
-            return rows > 0;
+            if (rows > 0) {
+                System.out.println("Invoice saved successfully!");
+                return true;
+            }
 
         } catch (SQLException e) {
             System.out.println("Error adding invoice!");
             e.printStackTrace();
-            return false;
         }
+
+        return false;
     }
 }

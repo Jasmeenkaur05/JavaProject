@@ -1,67 +1,76 @@
+
 package gstbilling.service;
 
-import java.util.HashMap;
 import java.util.ArrayList;
 
+import gstbilling.dao.ProductDAO;
 import gstbilling.model.Product;
 
 public class ProductService {
 
-    private HashMap<Integer, Product> products =
-            new HashMap<>();
+    private ProductDAO productDAO = new ProductDAO();
 
-    // Add product
+    // Add product to database
     public void addProduct(Product product) {
 
-        if (products.containsKey(product.getProductId())) {
-            System.out.println("Product ID already exists!");
-            return;
+        boolean result = productDAO.addProduct(product);
+
+        if (result) {
+            System.out.println("Product saved successfully!");
+        } else {
+            System.out.println("Product saving failed!");
         }
-
-        products.put(product.getProductId(), product);
-
-        System.out.println("Product added successfully!");
     }
 
-    // Search product
+    // Search product by ID
     public Product getProduct(int productId) {
 
-        return products.get(productId);
+        ArrayList<Product> products =
+                productDAO.getAllProducts();
+
+        for (Product product : products) {
+
+            if (product.getProductId() == productId) {
+                return product;
+            }
+        }
+
+        return null;
     }
 
     // Display all products
     public ArrayList<Product> getAllProducts() {
 
-        return new ArrayList<>(products.values());
+        return productDAO.getAllProducts();
     }
 
     // Update product price
     public void updateProductPrice(int productId, double newPrice) {
 
-        Product product = products.get(productId);
+        if (newPrice <= 0) {
+            System.out.println("Invalid price!");
+            return;
+        }
 
-        if (product != null && newPrice > 0) {
+        boolean result =
+                productDAO.updateProductPrice(productId, newPrice);
 
-            product.setPrice(newPrice);
-            System.out.println("Product price updated!");
-
+        if (result) {
+            System.out.println("Product price updated successfully!");
         } else {
-
-            System.out.println("Product not found or invalid price!");
+            System.out.println("Product not found or update failed!");
         }
     }
 
-    // Remove product
-    public void removeProduct(int productId) {
+    // Update stock
+    public void updateStock(int productId, int quantity) {
 
-        if (products.containsKey(productId)) {
+        boolean result = productDAO.updateStock(productId, quantity);
 
-            products.remove(productId);
-            System.out.println("Product removed successfully!");
-
+        if (result) {
+            System.out.println("Stock updated successfully!");
         } else {
-
-            System.out.println("Product not found!");
+            System.out.println("Stock update failed!");
         }
     }
 }

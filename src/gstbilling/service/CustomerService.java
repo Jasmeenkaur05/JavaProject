@@ -1,52 +1,47 @@
+
 package gstbilling.service;
 
-import java.util.HashMap;
 import java.util.ArrayList;
 
+import gstbilling.dao.CustomerDAO;
 import gstbilling.model.BusinessCustomer;
 
 public class CustomerService {
 
-    private HashMap<Integer, BusinessCustomer> customers =
-            new HashMap<>();
+    private CustomerDAO customerDAO = new CustomerDAO();
 
-    // Register customer
+    // Register customer in database
     public void registerCustomer(BusinessCustomer customer) {
 
-        if (customers.containsKey(customer.getCustomerId())) {
-            System.out.println("Customer ID already exists!");
-            return;
+        boolean result = customerDAO.addCustomer(customer);
+
+        if (result) {
+            System.out.println("Customer registered successfully!");
+        } else {
+            System.out.println("Customer registration failed!");
         }
-
-        customers.put(customer.getCustomerId(), customer);
-
-        System.out.println("Customer registered successfully!");
     }
 
-    // Search customer
+    // Search customer by ID
     public BusinessCustomer getCustomer(int customerId) {
 
-        return customers.get(customerId);
+        ArrayList<BusinessCustomer> customers =
+                customerDAO.getAllCustomers();
+
+        for (BusinessCustomer customer : customers) {
+
+            if (customer.getCustomerId() == customerId) {
+                return customer;
+            }
+        }
+
+        return null;
     }
 
     // Display all customers
     public ArrayList<BusinessCustomer> getAllCustomers() {
 
-        return new ArrayList<>(customers.values());
+        return customerDAO.getAllCustomers();
     }
 
-    // Remove customer
-    public void removeCustomer(int customerId) {
-
-        if (customers.containsKey(customerId)) {
-
-            customers.remove(customerId);
-            System.out.println("Customer removed successfully!");
-
-        } else {
-
-            System.out.println("Customer not found!");
-        }
-    }
 }
-

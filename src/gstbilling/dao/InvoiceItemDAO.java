@@ -1,3 +1,4 @@
+
 package gstbilling.dao;
 
 import java.sql.Connection;
@@ -18,31 +19,51 @@ public class InvoiceItemDAO {
                 + "cgst, sgst, igst, tax_amount, total_amount) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        Connection con = DBConnection.getConnection();
 
-            for (InvoiceItem item : invoice.getItems()) {
+        if (con == null) {
+            System.out.println("Database connection unavailable!");
+            return false;
+        }
 
-                ps.setInt(1, invoice.getInvoiceId());
-                ps.setInt(2, item.getProduct().getProductId());
-                ps.setInt(3, item.getQuantity());
-                ps.setDouble(4, item.getTaxableValue());
-                ps.setDouble(5, item.getCgst());
-                ps.setDouble(6, item.getSgst());
-                ps.setDouble(7, item.getIgst());
-                ps.setDouble(8, item.getTaxAmount());
-                ps.setDouble(9, item.getTotalAmount());
+        try (con) {
 
-                ps.executeUpdate();
+            con.setAutoCommit(false);
+
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                for (InvoiceItem item : invoice.getItems()) {
+
+                    ps.setInt(1, invoice.getInvoiceId());
+                    ps.setInt(2, item.getProduct().getProductId());
+                    ps.setInt(3, item.getQuantity());
+                    ps.setDouble(4, item.getTaxableValue());
+                    ps.setDouble(5, item.getCgst());
+                    ps.setDouble(6, item.getSgst());
+                    ps.setDouble(7, item.getIgst());
+                    ps.setDouble(8, item.getTaxAmount());
+                    ps.setDouble(9, item.getTotalAmount());
+
+                    ps.addBatch();
+                }
+
+                ps.executeBatch();
+                con.commit();
+
+                System.out.println("Invoice items saved successfully!");
+                return true;
+
+            } catch (SQLException e) {
+
+                con.rollback();
+                throw e;
             }
 
-            return true;
-
         } catch (SQLException e) {
+
             System.out.println("Error adding invoice items!");
             e.printStackTrace();
             return false;
         }
     }
 }
-
